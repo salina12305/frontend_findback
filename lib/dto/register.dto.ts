@@ -5,14 +5,15 @@ import {
   Matches,
   MinLength,
   Validate,
+  ValidateIf,
   ValidationArguments,
   ValidatorConstraint,
   ValidatorConstraintInterface,
 } from "class-validator";
 
 export enum AccountType {
-  Customer = "Customer",
-  Owner = "Owner",
+  Users = "Users",
+  Employee = "Employee",
 }
 
 @ValidatorConstraint({ name: "matchesPassword", async: false })
@@ -40,13 +41,19 @@ export class RegisterDto {
   @IsEmail({}, { message: "Enter a valid email address." })
   email!: string;
 
-  @Matches(/^\+?[0-9\s().-]{7,20}$/, {
-    message: "Enter a valid phone number.",
-  })
-  phoneNumber!: string;
+  @ValidateIf((dto: RegisterDto) => dto.accountType === AccountType.Users)
+  @IsNotEmpty({ message: "Choose your college or school." })
+  school!: string;
+
+  @ValidateIf((dto: RegisterDto) => dto.accountType === AccountType.Users)
+  @IsNotEmpty({ message: "Choose your campus location." })
+  campus!: string;
 
   @IsNotEmpty({ message: "Create a password." })
   @MinLength(8, { message: "Password must be at least 8 characters." })
+  @Matches(/(?=.*\d)(?=.*[^A-Za-z0-9\s])/, {
+    message: "Password must include a number and a special character.",
+  })
   password!: string;
 
   @IsNotEmpty({ message: "Confirm your password." })

@@ -6,8 +6,16 @@ import { useState } from "react";
 import { classValidatorResolver } from "@hookform/resolvers/class-validator";
 import { useForm, useWatch } from "react-hook-form";
 import { AccountType, RegisterDto } from "@/lib/dto/register.dto";
+import campusImage from "@/app/assets/images/scl.png";
 
 const resolver = classValidatorResolver(RegisterDto);
+
+const campusLocations: Record<string, string> = {
+  "Softwarica College": "Dillibazar, Kathmandu",
+  "Islington College": "Kamalpokhari, Kathmandu",
+  "Herald College": "Naxal, Kathmandu",
+  "NAMI College": "Jorpati, Kathmandu",
+};
 
 function ArrowRightIcon() {
   return (
@@ -34,10 +42,11 @@ export default function Register() {
     defaultValues: {
       fullName: "",
       email: "",
-      phoneNumber: "",
+      school: "",
+      campus: "",
       password: "",
       confirmPassword: "",
-      accountType: AccountType.Customer,
+      accountType: AccountType.Users,
     },
   });
   const accountType = useWatch({ control, name: "accountType" });
@@ -57,10 +66,10 @@ export default function Register() {
         <div className="mx-auto flex h-[62px] max-w-[1216px] items-center justify-between px-6">
           <Link href="/" className="flex items-center gap-2" aria-label="FindBack home">
             <Image
-              src="/image.logo.png"
+              src="/logo.png"
               alt=""
-              width={32}
-              height={32}
+              width={28}
+              height={28}
               className="h-7 w-7 object-contain"
             />
             <span className="text-[22px] font-serif font-semibold tracking-[-0.02em]">FindBack</span>
@@ -121,29 +130,69 @@ export default function Register() {
                   }
                   className={accountType === type ? "font-semibold text-[#4d3b58]" : "text-[#9a90a3]"}
                 >
-                  {type === AccountType.Customer ? "Education · Selected" : "Workplace · Employee"}
+                  {type === AccountType.Users ? "Education · Selected" : "Workplace · Employee"}
                 </button>
               ))}
             </div>
 
             <form noValidate onSubmit={handleSubmit(onValid)} className="space-y-4">
-              {accountType === AccountType.Customer ? (
+              {accountType === AccountType.Users ? (
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label htmlFor="school" className="mb-1.5 block text-[10px] font-semibold">
                       School / college / university
                     </label>
-                    <select id="school" defaultValue="softwarica" className="h-10 w-full rounded-[5px] border border-[#ded8e4] bg-white px-3 text-[11px] text-[#655b6d] outline-none focus:border-[#73548a]">
-                      <option value="softwarica">Softwarica College</option>
+                    <select
+                      {...register("school", {
+                        onChange: (event) => {
+                          const school = event.target.value;
+                          setValue("campus", campusLocations[school] ?? "", {
+                            shouldDirty: true,
+                            shouldValidate: true,
+                          });
+                        },
+                      })}
+                      id="school"
+                      defaultValue=""
+                      aria-invalid={Boolean(errors.school)}
+                      className={`h-10 w-full rounded-[5px] border bg-white px-3 text-[11px] text-[#655b6d] outline-none focus:border-[#73548a] ${
+                        errors.school ? "border-red-500" : "border-[#ded8e4]"
+                      }`}
+                    >
+                      <option value="" disabled>
+                        Select your college / school
+                      </option>
+                      {Object.keys(campusLocations).map((school) => (
+                        <option key={school} value={school}>
+                          {school}
+                        </option>
+                      ))}
                     </select>
+                    {errors.school && (
+                      <p role="alert" className="mt-1 text-[10px] text-red-600">
+                        {errors.school.message}
+                      </p>
+                    )}
                   </div>
                   <div>
                     <label htmlFor="campus" className="mb-1.5 block text-[10px] font-semibold">
                       Campus / location
                     </label>
-                    <select id="campus" defaultValue="" className="h-10 w-full rounded-[5px] border border-[#ded8e4] bg-white px-3 text-[11px] text-[#655b6d] outline-none focus:border-[#73548a]">
-                      <option value="" disabled>Select your campus location</option>
-                    </select>
+                    <input
+                      {...register("campus")}
+                      id="campus"
+                      readOnly
+                      placeholder="Select your college / school first"
+                      aria-invalid={Boolean(errors.campus)}
+                      className={`h-10 w-full rounded-[5px] border bg-[#f8f6f9] px-3 text-[11px] text-[#655b6d] outline-none ${
+                        errors.campus ? "border-red-500" : "border-[#ded8e4]"
+                      }`}
+                    />
+                    {errors.campus && (
+                      <p role="alert" className="mt-1 text-[10px] text-red-600">
+                        {errors.campus.message}
+                      </p>
+                    )}
                   </div>
                 </div>
               ) : (
@@ -156,11 +205,11 @@ export default function Register() {
               )}
 
               <p className="!mt-2 text-[9px] text-[#a29aa7]">
-                {accountType === AccountType.Customer
+                {accountType === AccountType.Users
                   ? "Membership: Student · Education organization"
                   : "Membership: Employee · Workplace organization"}
                 <span> | </span>
-                {accountType === AccountType.Customer ? "Selected" : "Company / office"}
+                {accountType === AccountType.Users ? "Selected" : "Company / office"}
               </p>
 
               <div className="grid grid-cols-2 gap-4">
@@ -289,10 +338,9 @@ export default function Register() {
         <aside className="hidden lg:block">
           <div className="relative h-[275px] overflow-hidden rounded-[5px]">
             <Image
-              src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=900&q=85"
+              src={campusImage}
               alt="University campus"
               fill
-              unoptimized
               sizes="420px"
               className="object-cover"
             />

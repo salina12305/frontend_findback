@@ -6,6 +6,8 @@ import { useState } from "react";
 import { classValidatorResolver } from "@hookform/resolvers/class-validator";
 import { useForm } from "react-hook-form";
 import { LoginDto } from "@/lib/dto/login.dto";
+import campusImage from "@/app/assets/images/scl.png";
+import logo from "@/app/assets/images/image.logo.png";
 
 const resolver = classValidatorResolver(LoginDto);
 
@@ -32,10 +34,10 @@ export default function Login() {
         <div className="mx-auto flex h-[62px] max-w-[1216px] items-center justify-between px-6">
           <Link href="/" className="flex items-center gap-2" aria-label="FindBack home">
             <Image
-              src="/image.logo.png"
+              src={logo}
               alt=""
-              width={32}
-              height={32}
+              width={28}
+              height={28}
               className="h-7 w-7 object-contain"
             />
             <span className="font-serif text-[22px] font-semibold tracking-[-0.02em]">
@@ -211,10 +213,9 @@ export default function Login() {
         <aside className="hidden lg:block">
           <div className="relative h-[275px] overflow-hidden rounded-[5px]">
             <Image
-              src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=900&q=85"
+              src={campusImage}
               alt="University campus"
               fill
-              unoptimized
               sizes="420px"
               className="object-cover"
             />
